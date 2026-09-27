@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+axum = { workspace = true }
+tokio = { workspace = true }
 
 [lints]
 workspace = true
