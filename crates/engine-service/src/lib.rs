@@ -3,7 +3,9 @@ use std::net::SocketAddr;
 use axum::{Router, routing::get};
 
 fn build_router() -> Router {
-    Router::new().route("/", get(|| async { "Hello, engine!" }))
+    let router = Router::new().route("/", get(|| async { "Hello, engine!" }));
+
+    Router::new().nest("/api", router)
 }
 
 pub async fn start() {
