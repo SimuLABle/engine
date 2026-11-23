@@ -18,6 +18,9 @@ use crate::diff::SceneTracker;
 use crate::models::FrameData;
 use crate::renderer::parse_scene;
 
+// plafond de sécurité : empêche une simulation qui ne se termine jamais
+const MAX_STEPS: usize = 10_000;
+
 // Résultat d'une simulation
 // On sauvegarde les frames même en cas d'erreur durant la simulation
 pub fn run_simulation(
@@ -33,6 +36,13 @@ pub fn run_simulation(
 
     let result: Result<(), Box<dyn Error>> = (|| {
         loop {
+
+            if step >= MAX_STEPS {
+                return Err(format!(
+                    "Simulation interrompue : plus de {} steps",
+                    MAX_STEPS
+                ).into());
+            }
 
             // on demande à l'admin la scène complète
             let raw_scene = admin.borrow_mut().render(step as i64)?;

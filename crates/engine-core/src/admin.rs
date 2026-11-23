@@ -24,6 +24,7 @@ use crate::compiler::{
     assert_fn_exists,
 };
 
+use crate::limits::apply_limits;
 use crate::scripts::ScriptBundle;
 
 pub struct AdminRuntime<'a> {
@@ -44,7 +45,7 @@ pub fn create_admin(
 
     // création du moteur
     let mut engine = Engine::new();
-    engine.set_max_expr_depths(128, 128);
+    apply_limits(&mut engine, 1_000_000);
 
     // création de l'env
     let env_ast = compile_script(

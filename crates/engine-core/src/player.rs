@@ -28,6 +28,7 @@ use crate::compiler::{
     assert_fn_exists,
 };
 
+use crate::limits::apply_limits;
 use crate::scripts::ScriptBundle;
 
 pub struct PlayerRuntime<'a> {
@@ -58,8 +59,7 @@ pub fn create_player(
 
     // création d'un moteur indépendant
     let mut engine = Engine::new();
-    engine.set_max_expr_depths(128, 128);
-    engine.set_max_operations(50_000);
+    apply_limits(&mut engine, 50_000);
 
     // intégration module api
     let mut resolver = StaticModuleResolver::new();

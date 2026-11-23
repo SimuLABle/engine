@@ -3,6 +3,7 @@ pub mod api;
 pub mod compiler;
 pub mod diff;
 pub mod export;
+pub mod limits;
 pub mod models;
 pub mod player;
 pub mod renderer;
