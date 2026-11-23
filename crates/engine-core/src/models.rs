@@ -1,13 +1,21 @@
-
 use rhai::Dynamic;
 use serde::Serialize;
 
-// modification graphique
-#[derive(Serialize, Clone)]
-pub struct FrameChange {
+// Scène décrite par les scripts Rhai ('render()')
+#[derive(Clone, PartialEq)]
+pub struct SceneEntity {
     pub id: String,
-    pub action: String,
+    pub r#type: String,
+    pub x: f64,
+    pub y: f64,
+    pub fill: String,
+    pub stroke: String,
+    pub rotation: f64,
+}
 
+// Format envoyé à l'interpreteur graphique
+#[derive(Serialize, Clone, Default)]
+pub struct EntityProps {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<String>,
 
@@ -25,6 +33,19 @@ pub struct FrameChange {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rotation: Option<f64>,
+}
+
+// modifications graphiques, calculée par diff.rs
+#[derive(Serialize, Clone)]
+pub struct FrameChange {
+    pub id: String,
+    pub action: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<EntityProps>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<EntityProps>,
 }
 
 // frame complète

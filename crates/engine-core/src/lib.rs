@@ -1,6 +1,7 @@
 pub mod admin;
 pub mod api;
 pub mod compiler;
+pub mod diff;
 pub mod export;
 pub mod models;
 pub mod player;

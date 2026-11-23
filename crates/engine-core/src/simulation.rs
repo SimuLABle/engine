@@ -14,8 +14,9 @@ use std::rc::Rc;
 use crate::admin::AdminRuntime;
 use crate::player::PlayerRuntime;
 
+use crate::diff::SceneTracker;
 use crate::models::FrameData;
-use crate::renderer::parse_rhai_changes;
+use crate::renderer::parse_scene;
 
 // Résultat d'une simulation
 // On sauvegarde les frames même en cas d'erreur durant la simulation
@@ -25,16 +26,22 @@ pub fn run_simulation(
 ) -> (Vec<FrameData>, Result<(), Box<dyn Error>>) {
     let mut frames = Vec::new();
 
+    // mémorise la scène précédente pour ne produire que les changements
+    let mut tracker = SceneTracker::new();
+
     let mut step = 0;
 
     let result: Result<(), Box<dyn Error>> = (|| {
         loop {
-            
-            // on demande à l'admi le changements graphiques
-            let raw_changes = admin.borrow_mut().render(step as i64)?;
+
+            // on demande à l'admin la scène complète
+            let raw_scene = admin.borrow_mut().render(step as i64)?;
 
             // conversion en structures Rust
-            let changes = parse_rhai_changes(raw_changes)?;
+            let scene = parse_scene(raw_scene)?;
+
+            // le moteur calcule seul les create / update / delete
+            let changes = tracker.diff(scene);
 
             // sauvegarde de la frame
             frames.push(FrameData {
