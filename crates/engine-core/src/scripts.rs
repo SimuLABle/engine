@@ -19,24 +19,18 @@ pub struct ScriptBundle {
     pub player_update: String,
 }
 
+const PROJECT_FOLDER_NAME: &str = "robot";
+
 // charge les scripts depuis le disque
 pub fn load_local_scripts() -> Result<ScriptBundle, Box<dyn Error>> {
+    let environment = fs::read_to_string(format!("scripts/{}/env.rhai", PROJECT_FOLDER_NAME))?;
 
-    let environment = fs::read_to_string(
-        "scripts/env.rhai"
-    )?;
+    let constraints =
+        fs::read_to_string(format!("scripts/{}/constraints.rhai", PROJECT_FOLDER_NAME))?;
 
-    let constraints = fs::read_to_string(
-        "scripts/constraints.rhai"
-    )?;
+    let player_init = fs::read_to_string(format!("scripts/{}/init.rhai", PROJECT_FOLDER_NAME))?;
 
-    let player_init = fs::read_to_string(
-        "scripts/init.rhai"
-    )?;
-
-    let player_update = fs::read_to_string(
-        "scripts/update.rhai"
-    )?;
+    let player_update = fs::read_to_string(format!("scripts/{}/update.rhai", PROJECT_FOLDER_NAME))?;
 
     Ok(ScriptBundle {
         environment,
