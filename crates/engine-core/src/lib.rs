@@ -7,5 +7,6 @@ pub mod limits;
 pub mod models;
 pub mod player;
 pub mod renderer;
+pub mod runner;
 pub mod scripts;
 pub mod simulation;

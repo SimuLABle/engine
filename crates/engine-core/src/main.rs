@@ -2,57 +2,97 @@
 // MAIN.RS
 // ============================================================
 //
-// Point d'entrée du moteur
+// Point d'entrée en ligne de commande
 //
-// Ce fichier orchestre simplement les différents modules
+// ```
+// engine-core <dossier_scripts> [--out-dir <dossier>]
+// ```
+//
+// Le dossier de scripts doit contenir : env.rhai, constraints.rhai, init.rhai et update.rhai
 //
 
-// déclaration des modules
-use engine_core::{
-    admin,
-    api,
-    export,
-    player,
-    scripts,
-    simulation,
-};
+use engine_core::{export, runner, scripts};
 
-use std::cell::RefCell;
-use std::rc::Rc;
 use std::error::Error;
+use std::path::PathBuf;
 
-fn main() -> Result<(), Box<dyn Error>> {
+const USAGE: &str = "Usage : engine-core <dossier_scripts> [--out-dir <dossier>]";
+
+struct Cli {
+    scripts_dir: PathBuf,
+    out_dir: PathBuf,
+}
+
+fn parse_args() -> Result<Cli, String> {
+    let mut args = std::env::args().skip(1);
+
+    let mut scripts_dir: Option<PathBuf> = None;
+    let mut out_dir = PathBuf::from(".");
+
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--out-dir" | "-o" => {
+                let value = args.next().ok_or("--out-dir attend un dossier")?;
+
+                out_dir = PathBuf::from(value);
+            }
+
+            "--help" | "-h" => {
+                println!("{}", USAGE);
+                std::process::exit(0);
+            }
+
+            other if other.starts_with('-') => {
+                return Err(format!("Option inconnue : {}\n{}", other, USAGE));
+            }
+
+            other => {
+                if scripts_dir.is_some() {
+                    return Err(format!("Un seul dossier de scripts est attendu\n{}", USAGE));
+                }
+
+                scripts_dir = Some(PathBuf::from(other));
+            }
+        }
+    }
+
+    let scripts_dir = scripts_dir.ok_or(USAGE)?;
+
+    Ok(Cli {
+        scripts_dir,
+        out_dir,
+    })
+}
+
+fn run() -> Result<(), Box<dyn Error>> {
+    let cli = parse_args()?;
+
     // chargement des scripts
-    let scripts = scripts::load_local_scripts()?;
+    let bundle = scripts::load_scripts_from_dir(&cli.scripts_dir)?;
 
-    // création moteur admin
-    let admin = Rc::new(RefCell::new(admin::create_admin(&scripts)?));
+    // simulation complète
+    let output = runner::run(&bundle)?;
 
-    // création api utilisateur
-    let api_module = api::create_api_module(admin.clone());
-
-    // creation du joueur
-    let mut player = player::create_player(&scripts, api_module)?;
-
-    // init du joueur
-    player.init()?;
-
-    // exécution de la simulation
-    // simulation.rs empruntera admin uniquement quand nécessaire
-    let (frames, sim_result) = simulation::run_simulation(admin.clone(), &mut player);
-
-    // sauvegardes des frames (même en cas d'erreur)
-    export::export_frames(&frames)?;
+    // sauvegarde des frames (même en cas d'erreur)
+    export::export_frames(&cli.out_dir, &output.frames)?;
 
     // en cas d'echec, on transmet l'erreur
     // pas de rapport final
-    sim_result?;
-
-    // score de simulation
-    let final_score = admin.borrow_mut().score()?;
+    if let Some(error) = output.error {
+        return Err(error.into());
+    }
 
     // rapport de simulation
-    export::export_report(&frames, final_score)?;
+    let score = output.score.unwrap_or(serde_json::Value::Null);
+
+    export::export_report(&cli.out_dir, &output.frames, score)?;
 
     Ok(())
+}
+
+fn main() {
+    if let Err(error) = run() {
+        eprintln!("Erreur : {}", error);
+        std::process::exit(1);
+    }
 }

@@ -7,10 +7,12 @@
 // Contient toutes les sources nécessaires à une simulation
 //
 // Le reste du moteur ne doit pas connaître la provenance des scripts
+// (dossier, requête HTTP, base de données...)
 //
 
 use std::error::Error;
 use std::fs;
+use std::path::Path;
 
 pub struct ScriptBundle {
     pub environment: String,
@@ -19,23 +21,30 @@ pub struct ScriptBundle {
     pub player_update: String,
 }
 
-const PROJECT_FOLDER_NAME: &str = "robot";
+// charge les scripts depuis un dossier contenant :
+// env.rhai, constraints.rhai, init.rhai, update.rhai
+pub fn load_scripts_from_dir(dir: &Path) -> Result<ScriptBundle, Box<dyn Error>> {
 
-// charge les scripts depuis le disque
-pub fn load_local_scripts() -> Result<ScriptBundle, Box<dyn Error>> {
-    let environment = fs::read_to_string(format!("scripts/{}/env.rhai", PROJECT_FOLDER_NAME))?;
+    if !dir.is_dir() {
+        return Err(format!(
+            "Dossier de scripts introuvable : {}",
+            dir.display()
+        ).into());
+    }
 
-    let constraints =
-        fs::read_to_string(format!("scripts/{}/constraints.rhai", PROJECT_FOLDER_NAME))?;
+    let read = |name: &str| -> Result<String, String> {
 
-    let player_init = fs::read_to_string(format!("scripts/{}/init.rhai", PROJECT_FOLDER_NAME))?;
+        let path = dir.join(name);
 
-    let player_update = fs::read_to_string(format!("scripts/{}/update.rhai", PROJECT_FOLDER_NAME))?;
+        fs::read_to_string(&path).map_err(|e| {
+            format!("Impossible de lire {} : {}", path.display(), e)
+        })
+    };
 
     Ok(ScriptBundle {
-        environment,
-        constraints: Some(constraints),
-        player_init,
-        player_update,
+        environment: read("env.rhai")?,
+        constraints: Some(read("constraints.rhai")?),
+        player_init: read("init.rhai")?,
+        player_update: read("update.rhai")?,
     })
 }

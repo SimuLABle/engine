@@ -1,4 +1,3 @@
-use rhai::Dynamic;
 use serde::Serialize;
 
 // Scène décrite par les scripts Rhai ('render()')
@@ -59,7 +58,7 @@ pub struct FrameData {
 #[derive(Serialize)]
 pub struct SimulationReport {
     pub status: String,
-    pub score: Dynamic,
+    pub score: serde_json::Value,
     pub total_frames: usize,
     pub frames: Vec<FrameData>,
 }
