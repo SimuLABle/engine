@@ -3,12 +3,12 @@ use std::net::SocketAddr;
 use axum::{Router, routing::get};
 
 fn build_addr() -> SocketAddr {
-    let host: String = std::env::var("ENGINE_HOST").unwrap_or_else(|_| "127.0.0.1".to_owned());
+    let host: String = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1".to_owned());
     let port: String = std::env::var("ENGINE_PORT").unwrap_or_else(|_| "3001".to_owned());
 
     format!("{}:{}", host, port)
         .parse()
-        .expect("ENGINE_HOST:ENGINE_PORT must be a valid socket address, e.g. 127.0.0.1:3000")
+        .expect("BIND_ADDR:ENGINE_PORT must be a valid socket address, e.g. 127.0.0.1:3000")
 }
 
 fn build_router() -> Router {
