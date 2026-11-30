@@ -36,12 +36,8 @@ pub fn run_simulation(
 
     let result: Result<(), Box<dyn Error>> = (|| {
         loop {
-
             if step >= MAX_STEPS {
-                return Err(format!(
-                    "Simulation interrompue : plus de {} steps",
-                    MAX_STEPS
-                ).into());
+                return Err(format!("Simulation interrompue : plus de {} steps", MAX_STEPS).into());
             }
 
             // on demande à l'admin la scène complète

@@ -11,28 +11,18 @@
 // - Exécuter init() et update()
 //
 
-use rhai::{
-    Dynamic,
-    Engine,
-    Map,
-    Module,
-    Scope,
-};
+use rhai::{Dynamic, Engine, Map, Module, Scope};
 
 use rhai::module_resolvers::StaticModuleResolver;
 
 use std::error::Error;
 
-use crate::compiler::{
-    compile_script,
-    assert_fn_exists,
-};
+use crate::compiler::{assert_fn_exists, compile_script};
 
 use crate::limits::apply_limits;
 use crate::scripts::ScriptBundle;
 
 pub struct PlayerRuntime<'a> {
-
     // Moteur Rhai du joueur
     engine: Engine,
 
@@ -47,7 +37,6 @@ pub struct PlayerRuntime<'a> {
     state: Dynamic,
 }
 
-
 // ============================================================
 // CRÉATION DU JOUEUR
 // ============================================================
@@ -56,7 +45,6 @@ pub fn create_player(
     scripts: &ScriptBundle,
     api_module: Module,
 ) -> Result<PlayerRuntime<'static>, Box<dyn Error>> {
-
     // création d'un moteur indépendant
     let mut engine = Engine::new();
     apply_limits(&mut engine, 50_000);
@@ -64,39 +52,19 @@ pub fn create_player(
     // intégration module api
     let mut resolver = StaticModuleResolver::new();
 
-    resolver.insert(
-        "api",
-        api_module,
-    );
+    resolver.insert("api", api_module);
 
     engine.set_module_resolver(resolver);
 
-
     // création des scripts
-    let init_ast = compile_script(
-        &engine,
-        &scripts.player_init,
-    )?;
+    let init_ast = compile_script(&engine, &scripts.player_init)?;
 
-    let update_ast = compile_script(
-        &engine,
-        &scripts.player_update,
-    )?;
-
+    let update_ast = compile_script(&engine, &scripts.player_update)?;
 
     // validation
-    assert_fn_exists(
-        &init_ast,
-        "init",
-        1,
-    )?;
+    assert_fn_exists(&init_ast, "init", 1)?;
 
-    assert_fn_exists(
-        &update_ast,
-        "update",
-        1,
-    )?;
-
+    assert_fn_exists(&update_ast, "update", 1)?;
 
     // MÉMOIRE DU JOUEUR
     let scope = Scope::new();
@@ -110,7 +78,6 @@ pub fn create_player(
     // Cette mémoire est indépendante de l'état administratif
     let state = Dynamic::from(Map::new());
 
-
     Ok(PlayerRuntime {
         engine,
         init_ast,
@@ -120,19 +87,14 @@ pub fn create_player(
     })
 }
 
-
 // ============================================================
 // MÉTHODES DU JOUEUR
 // ============================================================
 
 impl PlayerRuntime<'_> {
-
     // INIT()
     // Appelée une seule fois avant le premier tour
-    pub fn init(
-        &mut self,
-    ) -> Result<(), Box<dyn Error>> {
-
+    pub fn init(&mut self) -> Result<(), Box<dyn Error>> {
         self.engine.call_fn::<()>(
             &mut self.scope,
             &self.init_ast,
@@ -143,13 +105,9 @@ impl PlayerRuntime<'_> {
         Ok(())
     }
 
-
     // UPDATE()
     // Appelée à chaque step de simulation
-    pub fn update(
-        &mut self,
-    ) -> Result<(), Box<dyn Error>> {
-
+    pub fn update(&mut self) -> Result<(), Box<dyn Error>> {
         self.engine.call_fn::<()>(
             &mut self.scope,
             &self.update_ast,
