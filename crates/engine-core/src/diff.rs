@@ -83,6 +83,11 @@ impl SceneTracker {
         changes
     }
 }
+impl Default for SceneTracker {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 // toutes les propriétés d'une entité
 fn full_props(entity: &SceneEntity) -> EntityProps {
