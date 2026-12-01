@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+members = ["crates/engine-core", "crates/engine-service"]
+exclude = ["backend"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+description = "SimuLABle, une plateforme de développement et d'apprentissage pour les automates."
+
+[workspace.dependencies]
+axum = "0.8"
+tokio = { version = "1.5", features = ["full"] }
+rhai = "1.26"
+
+[workspace.lints.rust]
+warnings = "deny"
