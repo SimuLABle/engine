@@ -1,12 +1,10 @@
 [workspace]
 resolver = "3"
-members = ["crates/engine-core", "crates/engine-service"]
-exclude = ["backend"]
+members = ["engine-core", "engine-service"]
 
 [workspace.package]
 version = "0.0.0"
 edition = "2024"
-description = "SimuLABle, une plateforme de développement et d'apprentissage pour les automates."
 
 [workspace.dependencies]
 axum = "0.8"
@@ -16,4 +14,4 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [workspace.lints.rust]
-warnings = "deny"
+unsafe_code = "forbid"
